@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>GraphQL API — Concept Notes</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+      body {
+        font-family: Manrope, sans-serif;
+        background: #f7f4ed;
+        color: #111;
+        line-height: 1.65;
+        margin: 0;
+        padding: 24px;
+      }
+      .wrap {
+        max-width: 920px;
+        margin: 0 auto;
+      }
+      header {
+        background: #111;
+        color: #fff;
+        padding: 18px 24px;
+        border-radius: 16px;
+        margin-bottom: 20px;
+      }
+      header h1 {
+        margin: 0 0 6px;
+        font-size: 22px;
+      }
+      header p {
+        margin: 0;
+        font-size: 13px;
+        color: #cfcfcf;
+      }
+      header a {
+        color: #9ee7a7;
+        text-decoration: none;
+      }
+      section {
+        background: #fff;
+        border: 1px solid #e5e0d4;
+        border-radius: 14px;
+        padding: 18px 22px;
+        margin-bottom: 14px;
+      }
+      h2 {
+        margin: 0 0 12px;
+        font-size: 17px;
+      }
+      h3 {
+        margin: 14px 0 8px;
+        font-size: 14px;
+      }
+      p,
+      li {
+        font-size: 13px;
+        color: #444;
+      }
+      ul {
+        padding-left: 20px;
+      }
+      code {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 12px;
+        background: #f3efe7;
+        color: #7c3aed;
+        padding: 2px 6px;
+        border-radius: 5px;
+      }
+      pre {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 12px;
+        background: #151515;
+        color: #9ee7a7;
+        padding: 14px;
+        border-radius: 10px;
+        overflow: auto;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 12px;
+        margin-top: 10px;
+      }
+      th,
+      td {
+        padding: 8px 10px;
+        border-bottom: 1px solid #eee7da;
+        text-align: left;
+        vertical-align: top;
+      }
+      th {
+        background: #faf8f2;
+      }
+      .tip {
+        background: #f0fdf4;
+        border-left: 3px solid #22c55e;
+        padding: 10px 12px;
+        border-radius: 0 10px 10px 0;
+      }
+      .warn {
+        background: #fffbeb;
+        border-left: 3px solid #f59e0b;
+        padding: 10px 12px;
+        border-radius: 0 10px 10px 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <h1>GraphQL API Concept Notes</h1>
+        <p>
+          Learn why GraphQL exists, how schemas and resolvers work, and when it
+          beats REST for frontend-heavy systems. <a href="/">← Back to Lab</a> ·
+          <a href="/practice.html">Practice Page</a>
+        </p>
+      </header>
+
+      <section>
+        <h2>1. What GraphQL is</h2>
+        <p>
+          <strong>GraphQL</strong> is a query language for APIs plus a runtime
+          for executing those queries against your data. Instead of exposing
+          many fixed endpoints like REST, a GraphQL server usually exposes a
+          single endpoint and lets the client ask for exactly the fields it
+          needs.
+        </p>
+        <p>
+          This makes GraphQL especially strong when frontend teams need to
+          compose data from multiple resources without over-fetching or
+          under-fetching.
+        </p>
+        <div class="tip">
+          Think of GraphQL as <em>client-driven data shaping</em>. The schema
+          defines what is possible, and the client chooses what to read.
+        </div>
+      </section>
+
+      <section>
+        <h2>2. Core building blocks</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Part</th>
+              <th>Purpose</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Schema</strong></td>
+              <td>
+                Defines types, fields, and operations available to clients.
+              </td>
+            </tr>
+            <tr>
+              <td><strong>Query</strong></td>
+              <td>Reads data.</td>
+            </tr>
+            <tr>
+              <td><strong>Mutation</strong></td>
+              <td>Creates or changes data.</td>
+            </tr>
+            <tr>
+              <td><strong>Subscription</strong></td>
+              <td>Streams live updates, often over WebSocket.</td>
+            </tr>
+            <tr>
+              <td><strong>Resolver</strong></td>
+              <td>Function that returns the value for a field or operation.</td>
+            </tr>
+            <tr>
+              <td><strong>Type system</strong></td>
+              <td>Makes data shape explicit and introspectable.</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3>Mini schema example</h3>
+        <pre>
+type Product {
+  id: ID!
+  name: String!
+  price: Float!
+  category: String!
+}
+
+type Query {
+  products(category: String, limit: Int = 10): [Product!]!
+  product(id: ID!): Product
+}
+
+type Mutation {
+  createProduct(name: String!, price: Float!, category: String!): Product!
+}</pre
+        >
+      </section>
+
+      <section>
+        <h2>3. Query shape and response shape</h2>
+        <p>
+          In GraphQL, the response mirrors the query. That predictability is one
+          of its biggest strengths.
+        </p>
+        <pre>
+query CatalogPage {
+  products(category: "electronics", limit: 2) {
+    id
+    name
+    price
+  }
+}</pre
+        >
+
+        <pre>
+{
+  "data": {
+    "products": [
+      { "id": "1", "name": "Keyboard", "price": 49.99 },
+      { "id": "2", "name": "Mouse", "price": 24.99 }
+    ]
+  }
+}</pre
+        >
+
+        <p>
+          The client did not ask for <code>description</code>,
+          <code>stock</code>, or <code>reviews</code>, so the server did not
+          send them. Nice and efficient.
+        </p>
+      </section>
+
+      <section>
+        <h2>4. Why teams choose GraphQL</h2>
+        <ul>
+          <li>
+            Frontend teams can compose screens without adding many new REST
+            endpoints.
+          </li>
+          <li>Mobile apps can reduce over-fetching on slow networks.</li>
+          <li>
+            Strong schemas improve tooling, documentation, and autocomplete.
+          </li>
+          <li>Multiple backends can be combined behind one graph.</li>
+          <li>
+            Versioning pressure is lower because clients request fields
+            explicitly.
+          </li>
+        </ul>
+
+        <div class="warn">
+          GraphQL is not automatically simpler than REST. It moves complexity
+          into schema design, resolver logic, auth rules, caching, and query
+          cost control.
+        </div>
+      </section>
+
+      <section>
+        <h2>5. Common pitfalls</h2>
+        <h3>N+1 queries</h3>
+        <p>
+          If a resolver loads related records one by one, performance can tank.
+          This is why batching tools like <code>DataLoader</code> are common.
+        </p>
+
+        <h3>Query cost explosions</h3>
+        <p>
+          Clients can ask for very deep or very wide queries. Production systems
+          often add depth limits, complexity limits, and timeouts.
+        </p>
+
+        <h3>Auth at field level</h3>
+        <p>
+          Some fields are sensitive. In GraphQL, authorization may need to
+          happen at the resolver or even field level, not just once per route.
+        </p>
+      </section>
+
+      <section>
+        <h2>6. GraphQL vs REST</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Topic</th>
+              <th>GraphQL</th>
+              <th>REST</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Data shape</td>
+              <td>Chosen by client</td>
+              <td>Usually fixed by endpoint</td>
+            </tr>
+            <tr>
+              <td>Endpoints</td>
+              <td>Usually one</td>
+              <td>Many resource routes</td>
+            </tr>
+            <tr>
+              <td>Caching</td>
+              <td>More complex</td>
+              <td>Simpler with HTTP semantics</td>
+            </tr>
+            <tr>
+              <td>Tooling</td>
+              <td>Excellent via schema introspection</td>
+              <td>Excellent via OpenAPI and conventions</td>
+            </tr>
+            <tr>
+              <td>Best fit</td>
+              <td>Complex frontend composition</td>
+              <td>Clear resource-oriented APIs</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section>
+        <h2>7. What to build in this lab</h2>
+        <ul>
+          <li>
+            Design a schema for one business domain such as products, orders, or
+            users.
+          </li>
+          <li>Create query and mutation resolvers.</li>
+          <li>Add authentication context to resolvers.</li>
+          <li>Implement cursor or page-based pagination.</li>
+          <li>Protect the graph with validation and complexity rules.</li>
+        </ul>
+        <p>
+          Current starter routes in this lab: <code>GET /api/health</code>,
+          <code>GET /api/lesson</code>, and <code>POST /api/demo</code>.
+        </p>
+      </section>
+    </div>
+  </body>
+</html>
